@@ -32,9 +32,7 @@ export interface BuildReceiptPayloadInput {
 export function buildReceiptPayload(input: BuildReceiptPayloadInput): I402ReceiptPayload {
   const ttl = input.ttlSeconds ?? I402_DEFAULTS.RECEIPT_TTL_SECONDS;
   const issuedAt =
-    input.issuedAt instanceof Date
-      ? input.issuedAt.toISOString()
-      : input.issuedAt ?? nowISO();
+    input.issuedAt instanceof Date ? input.issuedAt.toISOString() : (input.issuedAt ?? nowISO());
 
   const expiresAt = new Date(new Date(issuedAt).getTime() + ttl * 1000).toISOString();
 
@@ -61,10 +59,14 @@ export async function signReceipt(
     ...payload,
   };
 
-  const signature = await signCompactJWS(signPayload as Record<string, unknown>, keyPair.privateKey, {
-    kid: keyPair.kid,
-    typ: "i402-receipt+jwt",
-  });
+  const signature = await signCompactJWS(
+    signPayload as Record<string, unknown>,
+    keyPair.privateKey,
+    {
+      kid: keyPair.kid,
+      typ: "i402-receipt+jwt",
+    }
+  );
 
   return {
     id,
@@ -77,10 +79,7 @@ export async function signReceipt(
 /**
  * Verify a receipt signature
  */
-export async function verifyReceipt(
-  receipt: I402Receipt,
-  publicKey: Uint8Array
-): Promise<boolean> {
+export async function verifyReceipt(receipt: I402Receipt, publicKey: Uint8Array): Promise<boolean> {
   const result = await verifyCompactJWS(receipt.signature, publicKey);
 
   if (!result.valid || !result.payload) {
@@ -121,13 +120,8 @@ export async function isReceiptValid(
 /**
  * Validate that a receipt matches a requirement
  */
-export function receiptMatchesRequirement(
-  receipt: I402Receipt,
-  requirementId: string
-): boolean {
-  return (
-    receipt.requirement.id === requirementId && receipt.proof.requirementId === requirementId
-  );
+export function receiptMatchesRequirement(receipt: I402Receipt, requirementId: string): boolean {
+  return receipt.requirement.id === requirementId && receipt.proof.requirementId === requirementId;
 }
 
 /**

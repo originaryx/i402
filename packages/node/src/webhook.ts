@@ -7,7 +7,12 @@ import {
   type I402KeyPair,
   type I402PaymentProofPayload,
 } from "@i402/core";
-import type { Provider, ProviderRegistry, WebhookContext, WebhookResult } from "./providers/interface.js";
+import type {
+  Provider,
+  ProviderRegistry,
+  WebhookContext,
+  WebhookResult,
+} from "./providers/interface.js";
 import type { ReplayCache } from "./replay-cache.js";
 import type { Logger } from "./logger.js";
 import { noopLogger } from "./logger.js";

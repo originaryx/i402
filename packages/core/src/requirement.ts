@@ -134,9 +134,7 @@ export function parseI402FromAccepts(body: unknown): I402Requirement[] {
     }
     const scheme = (entry as Record<string, unknown>).scheme;
     return (
-      typeof scheme === "string" &&
-      scheme.startsWith("i402:") &&
-      isValidI402Requirement(entry)
+      typeof scheme === "string" && scheme.startsWith("i402:") && isValidI402Requirement(entry)
     );
   });
 }

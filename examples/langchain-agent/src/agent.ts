@@ -39,9 +39,7 @@ interface AgentDecision {
 /**
  * Agent tool: Fetch a URL and handle 402 responses
  */
-async function fetchWithPaymentAwareness(
-  url: string
-): Promise<{ status: number; data: unknown }> {
+async function fetchWithPaymentAwareness(url: string): Promise<{ status: number; data: unknown }> {
   console.log(`\n🔍 Agent: Fetching ${url}...`);
 
   const response = await fetch(url, {
@@ -61,10 +59,7 @@ async function fetchWithPaymentAwareness(
 /**
  * Agent tool: Analyze 402 response and decide on payment
  */
-function analyzePaymentRequirement(
-  body: unknown,
-  context: AgentContext
-): AgentDecision {
+function analyzePaymentRequirement(body: unknown, context: AgentContext): AgentDecision {
   console.log("\n🧠 Agent: Analyzing payment requirements...");
 
   // Parse i402 requirements from the 402 response body

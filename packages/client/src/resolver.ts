@@ -1,7 +1,4 @@
-import {
-  parseI402FromAccepts,
-  type I402Requirement,
-} from "@i402/core";
+import { parseI402FromAccepts, type I402Requirement } from "@i402/core";
 
 /**
  * Resolver configuration options
@@ -20,9 +17,7 @@ export interface ResolverConfig {
 /**
  * Parse i402 requirements from a fetch Response
  */
-export async function parseI402FromResponse(
-  response: Response
-): Promise<I402Requirement[]> {
+export async function parseI402FromResponse(response: Response): Promise<I402Requirement[]> {
   if (response.status !== 402) {
     return [];
   }
@@ -57,16 +52,12 @@ export function selectRequirement(
 
   // Filter by allowed providers
   if (config.allowedProviders && config.allowedProviders.length > 0) {
-    filtered = filtered.filter(
-      (r) => r.provider && config.allowedProviders!.includes(r.provider)
-    );
+    filtered = filtered.filter((r) => r.provider && config.allowedProviders!.includes(r.provider));
   }
 
   // Filter by max amount
   if (config.maxAmount !== undefined) {
-    filtered = filtered.filter(
-      (r) => Number(r.maxAmountRequired) <= config.maxAmount!
-    );
+    filtered = filtered.filter((r) => Number(r.maxAmountRequired) <= config.maxAmount!);
   }
 
   if (filtered.length === 0) {
@@ -83,9 +74,7 @@ export function selectRequirement(
 
   // Prefer specific provider
   if (config.preferredProvider) {
-    const providerMatch = filtered.find(
-      (r) => r.provider === config.preferredProvider
-    );
+    const providerMatch = filtered.find((r) => r.provider === config.preferredProvider);
     if (providerMatch) {
       return providerMatch;
     }
@@ -122,9 +111,7 @@ export function hasI402Options(body: unknown): boolean {
  * Get all unique providers from requirements
  */
 export function getAvailableProviders(requirements: I402Requirement[]): string[] {
-  const providers = requirements
-    .map((r) => r.provider)
-    .filter((p): p is string => p !== undefined);
+  const providers = requirements.map((r) => r.provider).filter((p): p is string => p !== undefined);
   return [...new Set(providers)];
 }
 

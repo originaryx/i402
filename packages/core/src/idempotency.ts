@@ -39,12 +39,7 @@ export async function generateIdempotencyKey(input: IdempotencyInput): Promise<s
   const timestamp = input.timestamp ?? Date.now();
   const bucket = getTimeBucket(timestamp, bucketSize);
 
-  const parts = [
-    input.requirementId,
-    input.payTo,
-    input.amount,
-    bucket.toString(),
-  ];
+  const parts = [input.requirementId, input.payTo, input.amount, bucket.toString()];
 
   if (input.agentId) {
     parts.push(input.agentId);

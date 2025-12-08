@@ -1,8 +1,4 @@
-import type {
-  I402_SCHEMES,
-  I402_NETWORKS,
-  I402_ERROR_TYPES,
-} from "./constants.js";
+import type { I402_SCHEMES, I402_NETWORKS, I402_ERROR_TYPES } from "./constants.js";
 
 /**
  * Supported i402 payment schemes

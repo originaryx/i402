@@ -30,11 +30,11 @@ export function generateUUIDv7(): string {
   uuid.set(timestampBytes, 0);
 
   // Next 2 bytes: version (7) + random
-  uuid[6] = (0x70 | (randomBytes[0] & 0x0f)); // version 7
+  uuid[6] = 0x70 | (randomBytes[0] & 0x0f); // version 7
   uuid[7] = randomBytes[1];
 
   // Next 2 bytes: variant + random
-  uuid[8] = (0x80 | (randomBytes[2] & 0x3f)); // variant RFC 4122
+  uuid[8] = 0x80 | (randomBytes[2] & 0x3f); // variant RFC 4122
   uuid[9] = randomBytes[3];
 
   // Last 6 bytes: random

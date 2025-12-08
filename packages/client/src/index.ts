@@ -37,9 +37,4 @@ export {
 } from "./agent.js";
 
 // Re-export core types
-export type {
-  I402Requirement,
-  I402PaymentProof,
-  I402Receipt,
-  I402Http402Body,
-} from "@i402/core";
+export type { I402Requirement, I402PaymentProof, I402Receipt, I402Http402Body } from "@i402/core";

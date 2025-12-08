@@ -8,7 +8,8 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "dev": "tsx watch src/server.ts",
-    "client": "tsx src/client.ts"
+    "client": "tsx src/client.ts",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@i402/core": "workspace:*",

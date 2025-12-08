@@ -7,11 +7,7 @@
  *   pnpm --filter @i402/example-express-basic dev
  */
 
-import {
-  parseI402FromResponse,
-  selectRequirement,
-  formatAmount,
-} from "@i402/client";
+import { parseI402FromResponse, selectRequirement, formatAmount } from "@i402/client";
 
 const BASE_URL = process.env.BASE_URL ?? "http://localhost:3000";
 
@@ -42,7 +38,9 @@ async function main() {
 
   console.log(`Found ${requirements.length} payment option(s):`);
   for (const req of requirements) {
-    console.log(`  - ${req.scheme}: ${formatAmount(req.maxAmountRequired)} (${req.provider ?? "any"})`);
+    console.log(
+      `  - ${req.scheme}: ${formatAmount(req.maxAmountRequired)} (${req.provider ?? "any"})`
+    );
   }
 
   // Step 3: Select a requirement

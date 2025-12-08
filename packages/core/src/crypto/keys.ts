@@ -58,10 +58,7 @@ export function importPublicKeyFromJWK(jwk: I402JWK): Uint8Array {
 /**
  * Import a key pair from raw bytes
  */
-export async function importKeyPair(
-  privateKey: Uint8Array,
-  kid?: string
-): Promise<I402KeyPair> {
+export async function importKeyPair(privateKey: Uint8Array, kid?: string): Promise<I402KeyPair> {
   const publicKey = await ed.getPublicKeyAsync(privateKey);
   return {
     privateKey,

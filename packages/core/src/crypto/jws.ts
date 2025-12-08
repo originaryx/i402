@@ -40,10 +40,7 @@ export async function signCompactJWS(
   const encodedPayload = base64urlEncode(JSON.stringify(payload));
   const signingInput = `${encodedHeader}.${encodedPayload}`;
 
-  const signature = await ed.signAsync(
-    new TextEncoder().encode(signingInput),
-    privateKey
-  );
+  const signature = await ed.signAsync(new TextEncoder().encode(signingInput), privateKey);
 
   return `${signingInput}.${base64urlEncode(signature)}`;
 }

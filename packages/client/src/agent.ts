@@ -220,11 +220,7 @@ export function summarizePaymentRequirements(
     amount: formatAmount(first?.maxAmountRequired ?? "0"),
     resource: first?.resource ?? "unknown",
     description: first?.description,
-    providers: [
-      ...new Set(
-        requirements.map((r) => r.provider).filter((p): p is string => !!p)
-      ),
-    ],
+    providers: [...new Set(requirements.map((r) => r.provider).filter((p): p is string => !!p))],
     schemes: [...new Set(requirements.map((r) => r.scheme))],
     selected: selected ?? undefined,
   };
