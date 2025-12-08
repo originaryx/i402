@@ -1,0 +1,6 @@
+{
+  "version": "i402/0.1",
+  "schemes": ["i402:upi", "i402:inr"],
+  "providers": ["razorpay", "cashfree"],
+  "callbackBase": "https://api.example.com/i402/webhook"
+}

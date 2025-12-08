@@ -1,0 +1,21 @@
+{
+  "name": "@i402/example-langchain-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "LangChain-style agent example for i402",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/agent.js",
+    "dev": "tsx src/agent.ts"
+  },
+  "dependencies": {
+    "@i402/client": "workspace:*",
+    "@i402/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.0"
+  }
+}
