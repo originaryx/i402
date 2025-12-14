@@ -1,6 +1,6 @@
 # i402
 
-India rails profile for HTTP 402 and x402.
+An India rails payment profile for x402 over HTTP 402.
 
 [![CI](https://github.com/originaryx/i402/actions/workflows/ci.yml/badge.svg)](https://github.com/originaryx/i402/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
@@ -36,12 +36,28 @@ When a server requires payment, it responds with HTTP 402 and a JSON body contai
 
 ## Status
 
-> **v0.1 - Experimental**
+> **v0.2 - Experimental**
 >
 > - India domestic INR P2M (person-to-merchant) only
 > - No foreign exchange or cross-border payments
 > - No custody of user funds
 > - Provider adapters are reference implementations, not endorsements
+>
+> **v0.2 adds:** x402 v2 header interop (`Payment-Required`, `Payment-Response`, `Payment-Signature`)
+
+## Compatibility
+
+i402 is an **x402 `accepts` profile**, not a fork. i402 requirements are entries in the standard x402 `accepts` array with scheme prefix `i402:`.
+
+| Feature | Status |
+|---------|--------|
+| x402 v1 JSON body challenge (`accepts` array) | ✅ Supported |
+| x402 v2 header-based challenge (`Payment-Required`) | ✅ Supported (v0.2) |
+| x402 v2 header-based proof (`Payment-Response`, `Payment-Signature`) | ✅ Supported (v0.2) |
+| Legacy x402 `X-PAYMENT*` headers | ⚠️ Deprecated upstream |
+| i402 schemes (`i402:upi`, `i402:inr`) | ✅ Native |
+
+See [docs/x402-v2-interop.md](docs/x402-v2-interop.md) for detailed interop documentation.
 
 ## Quick Start
 
@@ -135,6 +151,7 @@ async function fetchWithPayment(url: string) {
 | `@i402/core` | Core types, validation, and crypto primitives |
 | `@i402/node` | Node.js server library with provider adapters |
 | `@i402/client` | Client library for parsing and resolving requirements |
+| `@i402/facilitator` | x402-compatible facilitator service for verify/settle lifecycle |
 
 ## Provider Adapters
 
@@ -175,6 +192,7 @@ Adding a new provider? See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - [**SPEC.md**](SPEC.md) - Complete protocol specification
 - [**ROADMAP.md**](ROADMAP.md) - Development roadmap and planned features
+- [**docs/x402-v2-interop.md**](docs/x402-v2-interop.md) - x402 v2 header interop guide
 - [**docs/keys-and-jwks.md**](docs/keys-and-jwks.md) - Key management and JWKS guide
 - [**docs/flows/basic-flow.md**](docs/flows/basic-flow.md) - Payment flow sequence diagrams
 - [**Examples**](examples/) - Working code examples

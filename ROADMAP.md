@@ -2,9 +2,9 @@
 
 This document outlines the development roadmap for i402. It is updated as milestones are achieved and priorities evolve.
 
-## v0.1 - Foundation (Current)
+## v0.1 - Foundation
 
-**Status**: Experimental
+**Status**: Complete ✓
 
 Core protocol and reference implementation.
 
@@ -17,14 +17,42 @@ Core protocol and reference implementation.
 - [x] **Signed receipts** - Ed25519 payment proofs
 - [x] **Examples** - Express
 
-### Remaining for v0.1
+---
+
+## v0.2 - x402 Alignment (Current)
+
+**Status**: Experimental
+
+x402 v2 header interoperability and ecosystem fit.
+
+### x402 v2 Interop
+
+- [x] **Header-based challenge** - `Payment-Required` header in 402 responses
+- [x] **Header-based proof** - `Payment-Response` + `Payment-Signature` headers
+- [x] **Dual-stack parsing** - Header-first with body fallback
+- [x] **Dual emission** - Both headers and JSON body for compatibility
+- [x] **Legacy support** - `X-I402-PROOF` header still accepted
+
+### Facilitator Package
+
+- [x] **@i402/facilitator** - x402-compatible verify/settle lifecycle
+- [x] **Storage abstraction** - Pluggable receipt and settlement storage
+- [x] **Key management** - Simple key pair provider interface
+
+### Documentation
+
+- [x] **x402 interop guide** - docs/x402-v2-interop.md
+- [x] **Compatibility matrix** - README updated with support table
+
+### Remaining for v0.2
 
 - [ ] End-to-end integration tests with mock provider
+- [ ] Facilitator demo example
 - [ ] Improve error messages and debugging experience
 
 ---
 
-## v0.2 - Developer Experience
+## v0.3 - Developer Experience
 
 **Focus**: Make i402 easy to adopt
 
@@ -48,7 +76,7 @@ Core protocol and reference implementation.
 
 ---
 
-## v0.3 - Production Hardening
+## v0.4 - Production Hardening
 
 **Focus**: Ready for production workloads
 
@@ -126,6 +154,7 @@ Major milestones:
 
 | Version | Date | Highlights |
 |---------|------|------------|
+| v0.2.0 | 2025-12-14 | x402 v2 header interop, facilitator package |
 | v0.1.0 | 2025-12-08 | Initial release with core protocol |
 
 ---

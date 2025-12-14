@@ -1,8 +1,11 @@
 // Resolver
-export type { ResolverConfig } from "./resolver.js";
+export type { ResolverConfig, X402ChallengePayload } from "./resolver.js";
 export {
+  X402_HEADERS,
   parseI402FromResponse,
   parseI402FromBody,
+  parseI402Challenge,
+  parseX402ChallengeHeader,
   selectRequirement,
   isPaymentRequired,
   hasI402Options,
@@ -27,10 +30,14 @@ export type {
   AgentRequestOptions,
   AgentRequestResult,
   PaymentSummary,
+  ProofHeadersV2,
 } from "./agent.js";
 export {
   consolePaymentHandler,
   encodeProofHeader,
+  encodeProofHeaderLegacy,
+  encodeProofHeadersV2,
+  setProofHeaders,
   agentFetch,
   createAgentFetch,
   summarizePaymentRequirements,
