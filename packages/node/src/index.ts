@@ -29,12 +29,14 @@ export type { Logger } from "./logger.js";
 export { createConsoleLogger, noopLogger } from "./logger.js";
 
 // Middleware
-export type { I402Request, I402Response, I402MiddlewareConfig } from "./middleware.js";
+export type { I402Request, I402Response, I402MiddlewareConfig, ProofHeaderSource } from "./middleware.js";
 export {
+  X402_HEADERS,
   i402Middleware,
   requireI402Proof,
   rawBodyMiddleware,
   encodeProofHeader,
+  encodeChallengeHeader,
 } from "./middleware.js";
 
 // Webhook Handler

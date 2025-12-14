@@ -1,0 +1,54 @@
+{
+  "name": "@i402/facilitator",
+  "version": "0.1.0",
+  "description": "x402-compatible facilitator service for i402 - verify/settle lifecycle for India payment rails",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@i402/core": "workspace:*",
+    "@i402/node": "workspace:*"
+  },
+  "devDependencies": {
+    "tsup": "^8.0.1",
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/originaryx/i402.git",
+    "directory": "packages/facilitator"
+  },
+  "keywords": [
+    "i402",
+    "x402",
+    "facilitator",
+    "payments",
+    "upi",
+    "india",
+    "verify",
+    "settle"
+  ]
+}

@@ -1,4 +1,26 @@
-import { parseI402FromAccepts, type I402Requirement } from "@i402/core";
+import { parseI402FromAccepts, base64urlDecode, type I402Requirement } from "@i402/core";
+
+/**
+ * x402 v2 header names
+ */
+export const X402_HEADERS = {
+  /** x402 v2 challenge header (402 response) */
+  PAYMENT_REQUIRED: "payment-required",
+  /** x402 v2 proof payload header (retry request) */
+  PAYMENT_RESPONSE: "payment-response",
+  /** x402 v2 signature header (retry request) */
+  PAYMENT_SIGNATURE: "payment-signature",
+  /** Legacy i402 v0.1 proof header */
+  LEGACY_PROOF: "x-i402-proof",
+} as const;
+
+/**
+ * x402 v2 challenge payload structure
+ */
+export interface X402ChallengePayload {
+  x402Version: number;
+  accepts: unknown[];
+}
 
 /**
  * Resolver configuration options
@@ -35,6 +57,68 @@ export async function parseI402FromResponse(response: Response): Promise<I402Req
  */
 export function parseI402FromBody(body: unknown): I402Requirement[] {
   return parseI402FromAccepts(body);
+}
+
+/**
+ * Parse x402 v2 challenge header value
+ * @param headerValue - base64url-encoded JSON payload
+ * @returns Parsed challenge payload or null if invalid
+ */
+export function parseX402ChallengeHeader(headerValue: string): X402ChallengePayload | null {
+  try {
+    const decoded = base64urlDecode(headerValue);
+    const jsonString = new TextDecoder().decode(decoded);
+    const payload = JSON.parse(jsonString) as X402ChallengePayload;
+
+    // Validate structure
+    if (typeof payload !== "object" || payload === null) {
+      return null;
+    }
+    if (!Array.isArray(payload.accepts)) {
+      return null;
+    }
+
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Parse i402 requirements from a 402 Response using x402 v2 headers-first precedence
+ *
+ * Parsing order:
+ * 1. x402 v2 header (Payment-Required) - if present, decode and parse
+ * 2. Fallback to JSON body - parse accepts array
+ * 3. Filter to i402 entries - keep only scheme.startsWith("i402:")
+ *
+ * @param response - The 402 Response object
+ * @returns Array of i402 requirements (empty if none found or not 402)
+ */
+export async function parseI402Challenge(response: Response): Promise<I402Requirement[]> {
+  if (response.status !== 402) {
+    return [];
+  }
+
+  // First, try x402 v2 header
+  const challengeHeader = response.headers.get(X402_HEADERS.PAYMENT_REQUIRED);
+  if (challengeHeader) {
+    const payload = parseX402ChallengeHeader(challengeHeader);
+    if (payload && Array.isArray(payload.accepts)) {
+      const requirements = parseI402FromAccepts(payload);
+      if (requirements.length > 0) {
+        return requirements;
+      }
+    }
+  }
+
+  // Fallback to body parsing
+  try {
+    const body = await response.json();
+    return parseI402FromAccepts(body);
+  } catch {
+    return [];
+  }
 }
 
 /**

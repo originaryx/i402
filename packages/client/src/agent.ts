@@ -1,9 +1,10 @@
 import type { I402Requirement, I402PaymentProof } from "@i402/core";
-import { base64urlEncode } from "@i402/core";
+import { base64urlEncode, extractProofPayload } from "@i402/core";
 import {
-  parseI402FromResponse,
+  parseI402Challenge,
   selectRequirement,
   formatAmount,
+  X402_HEADERS,
   type ResolverConfig,
 } from "./resolver.js";
 import { determinePaymentAction, type PaymentAction } from "./intent.js";
@@ -65,6 +66,16 @@ export interface AgentRequestOptions extends RequestInit {
     redirectUrl?: string;
     intentUri?: string;
   };
+  /**
+   * Use x402 v2 headers for proof (Payment-Response + Payment-Signature)
+   * @default true
+   */
+  preferV2Headers?: boolean;
+  /**
+   * Also send legacy X-I402-PROOF header alongside v2 headers
+   * @default false
+   */
+  includeLegacyHeader?: boolean;
 }
 
 /**
@@ -84,10 +95,74 @@ export interface AgentRequestResult {
 }
 
 /**
- * Encode a proof for the X-I402-PROOF header
+ * Encode a proof for the legacy X-I402-PROOF header (v0.1 format)
  */
 export function encodeProofHeader(proof: I402PaymentProof): string {
   return base64urlEncode(JSON.stringify(proof));
+}
+
+/**
+ * Alias for encodeProofHeader for clarity
+ */
+export const encodeProofHeaderLegacy = encodeProofHeader;
+
+/**
+ * x402 v2 proof headers
+ */
+export interface ProofHeadersV2 {
+  /** Payment-Response header value (base64url-encoded payload) */
+  response: string;
+  /** Payment-Signature header value (compact JWS signature) */
+  signature: string;
+}
+
+/**
+ * Encode a proof for x402 v2 headers (Payment-Response + Payment-Signature)
+ *
+ * The v2 format separates the proof payload from the signature:
+ * - Payment-Response: base64url-encoded JSON proof payload (without signature fields)
+ * - Payment-Signature: The compact JWS signature from the proof
+ *
+ * @param proof - The signed I402PaymentProof
+ * @returns Object with response and signature header values
+ */
+export function encodeProofHeadersV2(proof: I402PaymentProof): ProofHeadersV2 {
+  // Extract the payload (without signature fields)
+  const payload = extractProofPayload(proof);
+  const response = base64urlEncode(JSON.stringify(payload));
+
+  // The signature is already in compact JWS format
+  const signature = proof.signature;
+
+  return { response, signature };
+}
+
+/**
+ * Set proof headers on a Headers object
+ *
+ * @param headers - The Headers object to modify
+ * @param proof - The signed I402PaymentProof
+ * @param options - Header options
+ * @returns The modified Headers object
+ */
+export function setProofHeaders(
+  headers: Headers,
+  proof: I402PaymentProof,
+  options: { preferV2?: boolean; includeLegacy?: boolean } = {}
+): Headers {
+  const { preferV2 = true, includeLegacy = false } = options;
+
+  if (preferV2) {
+    const { response, signature } = encodeProofHeadersV2(proof);
+    headers.set(X402_HEADERS.PAYMENT_RESPONSE, response);
+    headers.set(X402_HEADERS.PAYMENT_SIGNATURE, signature);
+  }
+
+  if (includeLegacy || !preferV2) {
+    headers.set(X402_HEADERS.LEGACY_PROOF, encodeProofHeader(proof));
+  }
+
+  return headers;
 }
 
 /**
@@ -105,6 +180,8 @@ export async function agentFetch(
     paymentHandler = consolePaymentHandler,
     maxPaymentRetries: _maxPaymentRetries = 1,
     providerOutput,
+    preferV2Headers = true,
+    includeLegacyHeader = false,
     ...fetchOptions
   } = options;
 
@@ -119,8 +196,8 @@ export async function agentFetch(
     };
   }
 
-  // Parse i402 requirements
-  const requirements = await parseI402FromResponse(response);
+  // Parse i402 requirements using v2 headers-first precedence
+  const requirements = await parseI402Challenge(response);
 
   if (requirements.length === 0) {
     // 402 but no i402 options - return as-is
@@ -162,9 +239,12 @@ export async function agentFetch(
     };
   }
 
-  // Retry with proof
+  // Retry with proof using v2 headers (with optional legacy fallback)
   const retryHeaders = new Headers(fetchOptions.headers);
-  retryHeaders.set("X-I402-PROOF", encodeProofHeader(proof));
+  setProofHeaders(retryHeaders, proof, {
+    preferV2: preferV2Headers,
+    includeLegacy: includeLegacyHeader,
+  });
 
   response = await fetch(url, {
     ...fetchOptions,
